@@ -1,0 +1,63 @@
+<div class="sm:flex sm:items-center mb-6">
+  <div class="sm:flex-auto">
+    <h1 class="text-2xl font-bold text-gray-900">Storage Locations</h1>
+    <p class="mt-1 text-sm text-gray-500">Configure where your backups are stored</p>
+  </div>
+  <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+    <a href="/storage/new" class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">Add Storage</a>
+  </div>
+</div>
+
+<div class="bg-white shadow rounded-lg overflow-hidden">
+  <table class="min-w-full divide-y divide-gray-300">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Details</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200 bg-white">
+      <% if (storages.length === 0) { %>
+        <tr><td colspan="5" class="px-4 py-8 text-sm text-gray-500 text-center">No storage locations. <a href="/storage/new" class="text-indigo-600 hover:text-indigo-500">Add one</a>.</td></tr>
+      <% } %>
+      <% storages.forEach(function(s) { %>
+        <tr>
+          <td class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900"><%= s.name %></td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+            <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset
+              <%= s.type === 's3' ? 'bg-orange-50 text-orange-700 ring-orange-600/20' : 'bg-blue-50 text-blue-700 ring-blue-700/10' %>">
+              <%= s.type === 's3' ? 'S3' : 'Local' %>
+            </span>
+          </td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+            <% if (s.type === 'local') { %>
+              <%= s.config.path %>
+            <% } else { %>
+              s3://<%= s.config.bucket %><%= s.config.prefix ? '/' + s.config.prefix : '' %>
+            <% } %>
+          </td>
+          <td class="whitespace-nowrap px-4 py-3">
+            <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium <%= s.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' %>">
+              <%= s.enabled ? 'Active' : 'Disabled' %>
+            </span>
+          </td>
+          <td class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
+            <form method="POST" action="/storage/<%= s.id %>/test" class="inline">
+              <button type="submit" class="text-indigo-600 hover:text-indigo-500">Test</button>
+            </form>
+            <a href="/storage/<%= s.id %>/edit" class="text-indigo-600 hover:text-indigo-500">Edit</a>
+            <form method="POST" action="/storage/<%= s.id %>/toggle" class="inline">
+              <button type="submit" class="text-yellow-600 hover:text-yellow-500"><%= s.enabled ? 'Disable' : 'Enable' %></button>
+            </form>
+            <form method="POST" action="/storage/<%= s.id %>/delete" class="inline" onsubmit="return confirm('Delete this storage?')">
+              <button type="submit" class="text-red-600 hover:text-red-500">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

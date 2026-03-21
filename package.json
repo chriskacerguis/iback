@@ -1,0 +1,31 @@
+{
+  "name": "iback",
+  "version": "1.0.0",
+  "description": "IMAP email backup application with versioned storage",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "db:init": "node src/db/init.js",
+    "css:build": "npx tailwindcss -i ./src/public/css/input.css -o ./src/public/css/output.css",
+    "css:watch": "npx tailwindcss -i ./src/public/css/input.css -o ./src/public/css/output.css --watch"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.600.0",
+    "better-sqlite3": "^11.0.0",
+    "connect-flash": "^0.1.1",
+    "cookie-parser": "^1.4.6",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "express-session": "^1.18.0",
+    "imapflow": "^1.0.160",
+    "mailparser": "^3.7.1",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.14",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4",
+    "tailwindcss": "^3.4.10"
+  }
+}

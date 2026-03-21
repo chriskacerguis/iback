@@ -1,0 +1,83 @@
+<div class="mx-auto max-w-2xl">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Alert Settings</h1>
+    <p class="mt-1 text-sm text-gray-500">Configure email notifications for backup failures</p>
+  </div>
+
+  <form method="POST" action="/alerts" class="bg-white shadow rounded-lg p-6 space-y-6">
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
+        <label for="smtp_host" class="block text-sm font-medium text-gray-700">SMTP Host</label>
+        <input type="text" name="smtp_host" id="smtp_host" required value="<%= settings ? settings.smtp_host : '' %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+          placeholder="smtp.gmail.com">
+      </div>
+      <div>
+        <label for="smtp_port" class="block text-sm font-medium text-gray-700">SMTP Port</label>
+        <input type="number" name="smtp_port" id="smtp_port" value="<%= settings ? settings.smtp_port : 587 %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
+        <label for="smtp_user" class="block text-sm font-medium text-gray-700">SMTP Username</label>
+        <input type="text" name="smtp_user" id="smtp_user" required value="<%= settings ? settings.smtp_user : '' %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+      </div>
+      <div>
+        <label for="smtp_pass" class="block text-sm font-medium text-gray-700">SMTP Password</label>
+        <input type="password" name="smtp_pass" id="smtp_pass" <%= settings ? '' : 'required' %> value=""
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+          placeholder="<%= settings ? '(unchanged)' : '' %>">
+        <% if (settings) { %>
+          <p class="mt-1 text-xs text-gray-500">Leave blank to keep current password</p>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="flex items-center">
+      <input type="checkbox" name="smtp_secure" id="smtp_secure"
+        class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        <%= (settings && settings.smtp_secure) ? 'checked' : '' %>>
+      <label for="smtp_secure" class="ml-2 block text-sm text-gray-700">Use SSL/TLS (port 465)</label>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
+        <label for="from_address" class="block text-sm font-medium text-gray-700">From Address</label>
+        <input type="email" name="from_address" id="from_address" required value="<%= settings ? settings.from_address : '' %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+          placeholder="iback@example.com">
+      </div>
+      <div>
+        <label for="to_address" class="block text-sm font-medium text-gray-700">Alert Recipient</label>
+        <input type="email" name="to_address" id="to_address" required value="<%= settings ? settings.to_address : '' %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+          placeholder="admin@example.com">
+      </div>
+    </div>
+
+    <div class="flex items-center">
+      <input type="checkbox" name="enabled" id="enabled"
+        class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        <%= (!settings || settings.enabled) ? 'checked' : '' %>>
+      <label for="enabled" class="ml-2 block text-sm text-gray-700">Enable failure alerts</label>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <% if (settings) { %>
+          <form method="POST" action="/alerts/test" class="inline">
+            <button type="submit" class="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-200">
+              Send Test Email
+            </button>
+          </form>
+        <% } %>
+      </div>
+      <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+        Save Settings
+      </button>
+    </div>
+  </form>
+</div>

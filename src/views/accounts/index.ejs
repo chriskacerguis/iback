@@ -1,0 +1,56 @@
+<div class="sm:flex sm:items-center mb-6">
+  <div class="sm:flex-auto">
+    <h1 class="text-2xl font-bold text-gray-900">IMAP Accounts</h1>
+    <p class="mt-1 text-sm text-gray-500">Manage your email accounts for backup</p>
+  </div>
+  <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+    <a href="/accounts/new" class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">Add Account</a>
+  </div>
+</div>
+
+<div class="bg-white shadow rounded-lg overflow-hidden">
+  <table class="min-w-full divide-y divide-gray-300">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Host</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Username</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Port</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">TLS</th>
+        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200 bg-white">
+      <% if (accounts.length === 0) { %>
+        <tr><td colspan="7" class="px-4 py-8 text-sm text-gray-500 text-center">No accounts. <a href="/accounts/new" class="text-indigo-600 hover:text-indigo-500">Add one</a>.</td></tr>
+      <% } %>
+      <% accounts.forEach(function(a) { %>
+        <tr>
+          <td class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900"><%= a.name %></td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500"><%= a.host %></td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500"><%= a.username %></td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500"><%= a.port %></td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500"><%= a.tls ? 'Yes' : 'No' %></td>
+          <td class="whitespace-nowrap px-4 py-3">
+            <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium <%= a.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' %>">
+              <%= a.enabled ? 'Active' : 'Disabled' %>
+            </span>
+          </td>
+          <td class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
+            <form method="POST" action="/accounts/<%= a.id %>/test" class="inline">
+              <button type="submit" class="text-indigo-600 hover:text-indigo-500">Test</button>
+            </form>
+            <a href="/accounts/<%= a.id %>/edit" class="text-indigo-600 hover:text-indigo-500">Edit</a>
+            <form method="POST" action="/accounts/<%= a.id %>/toggle" class="inline">
+              <button type="submit" class="text-yellow-600 hover:text-yellow-500"><%= a.enabled ? 'Disable' : 'Enable' %></button>
+            </form>
+            <form method="POST" action="/accounts/<%= a.id %>/delete" class="inline" onsubmit="return confirm('Delete this account?')">
+              <button type="submit" class="text-red-600 hover:text-red-500">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

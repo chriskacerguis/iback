@@ -1,0 +1,54 @@
+<div class="mx-auto max-w-2xl">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900"><%= schedule ? 'Edit Schedule' : 'Create Schedule' %></h1>
+    <p class="mt-1 text-sm text-gray-500">Set up automatic backup runs</p>
+  </div>
+
+  <form method="POST" action="<%= schedule ? '/schedules/' + schedule.id : '/schedules' %>" class="bg-white shadow rounded-lg p-6 space-y-6">
+    <div>
+      <label for="account_id" class="block text-sm font-medium text-gray-700">IMAP Account</label>
+      <select name="account_id" id="account_id" required
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+        <option value="">Select an account...</option>
+        <% accounts.forEach(function(a) { %>
+          <option value="<%= a.id %>" <%= (schedule && schedule.account_id === a.id) ? 'selected' : '' %>><%= a.name %> (<%= a.username %>)</option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="storage_id" class="block text-sm font-medium text-gray-700">Storage Destination</label>
+      <select name="storage_id" id="storage_id" required
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+        <option value="">Select storage...</option>
+        <% storages.forEach(function(s) { %>
+          <option value="<%= s.id %>" <%= (schedule && schedule.storage_id === s.id) ? 'selected' : '' %>><%= s.name %> (<%= s.type %>)</option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="cron_expression" class="block text-sm font-medium text-gray-700">Cron Expression</label>
+      <input type="text" name="cron_expression" id="cron_expression" required
+        value="<%= schedule ? schedule.cron_expression : '0 2 * * *' %>"
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2 font-mono"
+        placeholder="0 2 * * *">
+      <p class="mt-1 text-xs text-gray-500">Default: 0 2 * * * (daily at 2 AM)</p>
+    </div>
+
+    <div>
+      <label for="retention_count" class="block text-sm font-medium text-gray-700">Retention Count</label>
+      <input type="number" name="retention_count" id="retention_count" min="1"
+        value="<%= schedule ? schedule.retention_count : 30 %>"
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+      <p class="mt-1 text-xs text-gray-500">Number of backup versions to keep</p>
+    </div>
+
+    <div class="flex items-center justify-end gap-x-4">
+      <a href="/schedules" class="text-sm font-semibold text-gray-700 hover:text-gray-500">Cancel</a>
+      <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+        <%= schedule ? 'Update Schedule' : 'Create Schedule' %>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,100 @@
+<div class="mx-auto max-w-2xl">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900"><%= storage ? 'Edit Storage' : 'Add Storage Location' %></h1>
+    <p class="mt-1 text-sm text-gray-500">Configure a storage destination for your backups</p>
+  </div>
+
+  <form method="POST" action="<%= storage ? '/storage/' + storage.id : '/storage' %>" class="bg-white shadow rounded-lg p-6 space-y-6">
+    <div>
+      <label for="name" class="block text-sm font-medium text-gray-700">Display Name</label>
+      <input type="text" name="name" id="name" required value="<%= storage ? storage.name : '' %>"
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+        placeholder="e.g. My NAS Backup">
+    </div>
+
+    <div>
+      <label for="type" class="block text-sm font-medium text-gray-700">Storage Type</label>
+      <select name="type" id="type" onchange="toggleStorageFields()"
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+        <option value="local" <%= (storage && storage.type === 'local') ? 'selected' : '' %>>Local File System</option>
+        <option value="s3" <%= (storage && storage.type === 's3') ? 'selected' : '' %>>Amazon S3 / S3-Compatible</option>
+      </select>
+    </div>
+
+    <!-- Local fields -->
+    <div id="local-fields">
+      <div>
+        <label for="local_path" class="block text-sm font-medium text-gray-700">Local Path</label>
+        <input type="text" name="local_path" id="local_path" value="<%= (storage && storage.type === 'local') ? storage.config.path || '' : '' %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+          placeholder="/path/to/backups">
+        <p class="mt-1 text-xs text-gray-500">Absolute path on the server where backups will be stored</p>
+      </div>
+    </div>
+
+    <!-- S3 fields -->
+    <div id="s3-fields" class="space-y-4" style="display: none;">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="s3_bucket" class="block text-sm font-medium text-gray-700">Bucket</label>
+          <input type="text" name="s3_bucket" id="s3_bucket" value="<%= (storage && storage.type === 's3') ? storage.config.bucket || '' : '' %>"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+            placeholder="my-backup-bucket">
+        </div>
+        <div>
+          <label for="s3_region" class="block text-sm font-medium text-gray-700">Region</label>
+          <input type="text" name="s3_region" id="s3_region" value="<%= (storage && storage.type === 's3') ? storage.config.region || 'us-east-1' : 'us-east-1' %>"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+        </div>
+      </div>
+      <div>
+        <label for="s3_prefix" class="block text-sm font-medium text-gray-700">Key Prefix (optional)</label>
+        <input type="text" name="s3_prefix" id="s3_prefix" value="<%= (storage && storage.type === 's3') ? storage.config.prefix || '' : '' %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+          placeholder="backups/email">
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="s3_access_key" class="block text-sm font-medium text-gray-700">Access Key ID</label>
+          <input type="text" name="s3_access_key" id="s3_access_key" value="<%= (storage && storage.type === 's3') ? storage.config.accessKeyId || '' : '' %>"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2">
+        </div>
+        <div>
+          <label for="s3_secret_key" class="block text-sm font-medium text-gray-700">Secret Access Key</label>
+          <input type="password" name="s3_secret_key" id="s3_secret_key" value=""
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+            placeholder="<%= (storage && storage.type === 's3') ? '(unchanged)' : '' %>">
+        </div>
+      </div>
+      <div>
+        <label for="s3_endpoint" class="block text-sm font-medium text-gray-700">Custom Endpoint (optional)</label>
+        <input type="text" name="s3_endpoint" id="s3_endpoint" value="<%= (storage && storage.type === 's3') ? storage.config.endpoint || '' : '' %>"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-3 py-2"
+          placeholder="https://s3.example.com">
+        <p class="mt-1 text-xs text-gray-500">For S3-compatible services (MinIO, Backblaze B2, etc.)</p>
+      </div>
+      <div class="flex items-center">
+        <input type="checkbox" name="s3_force_path_style" id="s3_force_path_style"
+          class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+          <%= (storage && storage.type === 's3' && storage.config.forcePathStyle) ? 'checked' : '' %>>
+        <label for="s3_force_path_style" class="ml-2 block text-sm text-gray-700">Force path style (required for some S3-compatible services)</label>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-x-4">
+      <a href="/storage" class="text-sm font-semibold text-gray-700 hover:text-gray-500">Cancel</a>
+      <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+        <%= storage ? 'Update Storage' : 'Add Storage' %>
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+function toggleStorageFields() {
+  var type = document.getElementById('type').value;
+  document.getElementById('local-fields').style.display = type === 'local' ? 'block' : 'none';
+  document.getElementById('s3-fields').style.display = type === 's3' ? 'block' : 'none';
+}
+toggleStorageFields();
+</script>

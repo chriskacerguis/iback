@@ -1,0 +1,72 @@
+<div class="mx-auto max-w-3xl">
+  <div class="mb-6">
+    <a href="/backups" class="text-sm text-indigo-600 hover:text-indigo-500">&larr; Back to History</a>
+    <h1 class="mt-2 text-2xl font-bold text-gray-900">Backup Run Details</h1>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-gray-900">Version: <span class="font-mono text-sm"><%= run.version_id %></span></h3>
+        <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium
+          <%= run.status === 'completed' ? 'bg-green-100 text-green-700' : run.status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700' %>">
+          <%= run.status %>
+        </span>
+      </div>
+    </div>
+
+    <dl class="divide-y divide-gray-200">
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Account</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.account_name %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Storage</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.storage_name %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Total Folders</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.total_folders || 0 %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Messages</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <%= run.backed_up_messages || 0 %> backed up / <%= run.total_messages || 0 %> total
+        </dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Started</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.started_at %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Completed</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.completed_at || 'In progress...' %></dd>
+      </div>
+      <% if (run.error_message) { %>
+        <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <dt class="text-sm font-medium text-red-500">Error</dt>
+          <dd class="mt-1 text-sm text-red-700 sm:col-span-2 sm:mt-0">
+            <pre class="whitespace-pre-wrap bg-red-50 rounded p-3 text-xs"><%= run.error_message %></pre>
+          </dd>
+        </div>
+      <% } %>
+    </dl>
+  </div>
+
+  <% if (run.status === 'completed') { %>
+    <div class="mt-6 bg-white shadow rounded-lg p-6">
+      <h3 class="text-base font-semibold text-gray-900 mb-4">Restore This Snapshot</h3>
+      <p class="text-sm text-gray-500 mb-4">
+        Restore all emails from this backup version back to an IMAP account. Messages will be uploaded
+        into the same folder structure they were backed up from.
+      </p>
+      <a href="/restores/new?backup_run_id=<%= run.id %>"
+        class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+        <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H4.598a.75.75 0 00-.75.75v3.634a.75.75 0 001.5 0v-2.033l.312.311a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm-11.073-3.96a.75.75 0 00.449.39 7 7 0 0011.712 3.138l.312.311v-2.033a.75.75 0 011.5 0v3.634a.75.75 0 01-.75.75h-3.634a.75.75 0 010-1.5h2.433l-.312-.311a5.5 5.5 0 00-9.201-2.466.75.75 0 01-1.06-1.06z" clip-rule="evenodd" />
+        </svg>
+        Restore Snapshot
+      </a>
+    </div>
+  <% } %>
+</div>

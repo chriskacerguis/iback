@@ -1,0 +1,8 @@
+node_modules
+data
+*.db
+.env
+.git
+.gitignore
+README.md
+src/public/css/output.css
