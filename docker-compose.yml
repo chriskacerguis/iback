@@ -1,7 +1,7 @@
 services:
   iback:
-    build: .
-    container_name: iback
+    image: ghcr.io/chriskacerguis/iback:latest
+    pull_policy: always
     restart: unless-stopped
     ports:
       - "3000:3000"
