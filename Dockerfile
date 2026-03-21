@@ -1,4 +1,6 @@
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
+
+RUN apk update && apk upgrade --no-cache
 
 WORKDIR /app
 
@@ -10,7 +12,9 @@ COPY src/public/css/input.css ./src/public/css/input.css
 COPY src/views/ ./src/views/
 RUN npx tailwindcss -i ./src/public/css/input.css -o ./src/public/css/output.css --minify
 
-FROM node:20-alpine
+FROM node:22-alpine
+
+RUN apk update && apk upgrade --no-cache
 
 RUN apk add --no-cache python3 make g++
 
