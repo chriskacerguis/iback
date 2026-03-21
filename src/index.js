@@ -1,3 +1,5 @@
+const fs = require('fs');
+const https = require('https');
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
@@ -82,12 +84,24 @@ app.use((err, req, res, _next) => {
 });
 
 // Start server
-app.listen(config.port, () => {
-  console.log(`iBack running at http://localhost:${config.port}`);
+const keyPath = path.join(__dirname, '..', 'server.key');
+const certPath = path.join(__dirname, '..', 'server.crt');
 
-  // Start the scheduler
-  scheduler.start();
-});
+if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+  const sslOptions = {
+    key: fs.readFileSync(keyPath),
+    cert: fs.readFileSync(certPath),
+  };
+  https.createServer(sslOptions, app).listen(config.port, () => {
+    console.log(`iBack running at https://localhost:${config.port}`);
+    scheduler.start();
+  });
+} else {
+  app.listen(config.port, () => {
+    console.log(`iBack running at http://localhost:${config.port}`);
+    scheduler.start();
+  });
+}
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
