@@ -1,0 +1,18 @@
+services:
+  iback:
+    build: .
+    container_name: iback
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - iback-data:/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/data/iback.db
+      - DEFAULT_BACKUP_DIR=/data/backups
+      - SESSION_SECRET=change-me-in-production
+
+volumes:
+  iback-data:
