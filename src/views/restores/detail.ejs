@@ -1,0 +1,59 @@
+<div class="mx-auto max-w-3xl">
+  <div class="mb-6">
+    <a href="/restores" class="text-sm text-indigo-600 hover:text-indigo-500">&larr; Back to Restore History</a>
+    <h1 class="mt-2 text-2xl font-bold text-gray-900">Restore Run Details</h1>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-gray-900">Version: <span class="font-mono text-sm"><%= run.version_id %></span></h3>
+        <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium
+          <%= run.status === 'completed' ? 'bg-green-100 text-green-700' : run.status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700' %>">
+          <%= run.status %>
+        </span>
+      </div>
+    </div>
+
+    <dl class="divide-y divide-gray-200">
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Source Account</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.account_name %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Target Account</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.target_account_name %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Storage</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.storage_name %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Total Folders</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.total_folders || 0 %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Messages</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <%= run.restored_messages || 0 %> restored / <%= run.total_messages || 0 %> total
+        </dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Started</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.started_at %></dd>
+      </div>
+      <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Completed</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= run.completed_at || 'In progress...' %></dd>
+      </div>
+      <% if (run.error_message) { %>
+        <div class="px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <dt class="text-sm font-medium text-red-500">Error</dt>
+          <dd class="mt-1 text-sm text-red-700 sm:col-span-2 sm:mt-0">
+            <pre class="whitespace-pre-wrap bg-red-50 rounded p-3 text-xs"><%= run.error_message %></pre>
+          </dd>
+        </div>
+      <% } %>
+    </dl>
+  </div>
+</div>
